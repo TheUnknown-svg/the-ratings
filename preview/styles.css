@@ -721,3 +721,9 @@ textarea,.field{background:#0b0f18;border-color:rgba(160,170,200,.22);color:#f4f
  #app:has(.admin-top) .security-status-grid{grid-template-columns:1fr}
  #app:has(.admin-top) .admin-event-list .admin-list-item{align-items:flex-start;flex-direction:column}
 }
+
+
+/* Public accessibility polish: visible keyboard focus and selected rating state. */
+:where(button,a,input,select,textarea):focus-visible{outline:2px solid #d18cff;outline-offset:3px}
+.rate[aria-pressed="true"]{font-weight:850}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
