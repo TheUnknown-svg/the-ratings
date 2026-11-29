@@ -308,15 +308,8 @@ async function renderRate(){
     paintMeter(app.querySelector('#liveMeter'),nextSummary);
    const summaryKey=sessionKey(s);
    summaryRequests.delete(summaryKey);
-   // The submit/edit response already includes the authoritative summary.
-   // Avoid an extra round-trip; only fetch if the response omitted it.
-   if(!serverSummary){
-    getSummary(s,true).then(authoritative=>{
-     if(id!==pageVersion||state.page!=='rate')return;
-     liveCounts=counts(authoritative);
-     paintMeter(app.querySelector('#liveMeter'),authoritative);
-    }).catch(()=>{});
-   }
+   // Keep the optimistic meter update immediate. The normal live refresh
+   // reconciles it with the server shortly, avoiding a second request per vote.
    msg.textContent='Saved — your rating meter has been updated.';
    btn.textContent='Update my rating';btn.disabled=false;
   }catch(err){liveCounts=beforeCounts;paintMeter(app.querySelector('#liveMeter'),{total_ratings:total(liveCounts),very_bad:liveCounts[0],bad:liveCounts[1],good:liveCounts[2],very_good:liveCounts[3]});msg.textContent=err.message||'Unable to submit rating.';btn.disabled=false;btn.textContent=savedRecord?'Update rating':'Post'}
