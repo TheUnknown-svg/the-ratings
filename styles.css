@@ -941,3 +941,54 @@ textarea,.field{background:#0b0f18;border-color:rgba(160,170,200,.22);color:#f4f
     font-size:13px;
   }
 }
+
+
+/* Final launch polish: keyboard access, touch comfort and narrow-screen resilience. */
+.skip-link{position:fixed;z-index:1000;left:12px;top:12px;transform:translateY(-160%);padding:11px 15px;border-radius:12px;background:#f5f5f5;color:#111;font-weight:800}
+.skip-link:focus{transform:translateY(0);outline:3px solid var(--accent);outline-offset:3px}
+:focus-visible{outline:2px solid #d79aff;outline-offset:3px}
+button:disabled{cursor:not-allowed}
+header{gap:12px;flex-wrap:wrap}
+.header-tools{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.message-bell{min-height:42px;padding:8px 13px;border:1px solid var(--line);border-radius:30px;background:var(--surface);font-size:12px;font-weight:700}
+.days .day{min-height:44px}
+.back,.primary,.secondary,.choice,.tile,.rate{touch-action:manipulation}
+.panel,.result-card,.adminbox,.message-item{scroll-margin-top:16px}
+textarea{line-height:1.55}
+#app{min-width:0}
+#app>*{min-width:0}
+.meter-layout{width:100%;min-width:0}
+.meter,.legend,.legendline{min-width:0}
+.legendline span{overflow-wrap:anywhere}
+.results-grid{align-items:stretch}
+.result-card{min-width:0;overflow:hidden}
+.connection-status{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.connection-status[hidden],.message-center[hidden]{display:none}
+@media(max-width:520px){
+  .shell{width:calc(100% - 20px);padding-top:max(14px,env(safe-area-inset-top))}
+  header{margin-bottom:23px}
+  .brand{font-size:13px}
+  .header-tools{gap:7px}
+  .tag{font-size:9px;padding:6px 8px}
+  .message-bell{font-size:11px;padding:7px 10px}
+  h1{font-size:clamp(32px,10vw,43px)}
+  .grid,.choicegrid{gap:9px}
+  .tile{min-height:124px;padding:13px}
+  .tile strong{font-size:16px}
+  .tile small{font-size:11px}
+  .day{padding:9px 13px}
+  .meter-layout{padding:11px}
+  .legendline{min-height:48px}
+  .rating-buttons{gap:5px}
+  .rate{min-height:48px;line-height:1.25}
+}
+@media(max-width:360px){
+  .shell{width:calc(100% - 16px)}
+  .header-tools{width:100%;justify-content:space-between}
+  .rating-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tile strong{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
