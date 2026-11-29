@@ -11,6 +11,7 @@ const DEFAULT_HOMEPAGE_COPY={eyebrow:'MESS EXPERIENCE',title:'How was the food?'
 let homepageCopy={...DEFAULT_HOMEPAGE_COPY};
 let schedules=[],events=[],messages=[],messageReadIds=[],pageVersion=0,poll=null,messagePoll=null,adminSession=null,connectionIssue='',overallRefresh=null,publicDataLoaded=false,publicDataPromise=null,messagePromise=null,messageFetchedAt=0,messagePanelOpen=false,editingEventId=null,editingMessageId=null;
 const summaryCache=new Map(),summaryRequests=new Map();
+let summaryPrefetchKey='',summaryPrefetchPromise=null;
 const PUBLIC_CACHE_KEY='tu_v2_public_cache';
 function restorePublicCache(){try{const x=JSON.parse(safeRead(PUBLIC_CACHE_KEY)||'null');if(x&&Date.now()-x.savedAt<86400000){schedules=x.schedules||[];events=x.events||[];homepageCopy={...DEFAULT_HOMEPAGE_COPY,...(x.homepageCopy||{})}}}catch{}}
 function savePublicCache(){safeWrite(PUBLIC_CACHE_KEY,JSON.stringify({savedAt:Date.now(),schedules,events,homepageCopy}))}
@@ -234,6 +235,23 @@ async function getSummary(s,force=false){
  }).finally(()=>{if(summaryRequests.get(key)===request)summaryRequests.delete(key)});
  summaryRequests.set(key,request);return request;
 }
+function prefetchDailySummaries(){
+ const date=dateFor(state.day);
+ const sessions=[
+  {rating_date:date,meal:'breakfast',category:'all',event_id:null},
+  {rating_date:date,meal:'lunch',category:'all',event_id:null},
+  {rating_date:date,meal:'dinner',category:'veg',event_id:null},
+  {rating_date:date,meal:'dinner',category:'nonveg',event_id:null},
+  ...events.filter(e=>e.event_date===date).map(e=>({event_id:e.id}))
+ ];
+ const key=sessions.map(sessionKey).join('|');
+ if(summaryPrefetchKey===key&&summaryPrefetchPromise)return summaryPrefetchPromise;
+ summaryPrefetchKey=key;
+ // Start fetching while the visitor is still on the homepage.
+ summaryPrefetchPromise=getSummaries(sessions,true).catch(()=>[]);
+ return summaryPrefetchPromise;
+}
+
 async function getSummaries(sessions,force=false){
  const values=new Array(sessions.length),missing=[];
  sessions.forEach((s,i)=>{
@@ -491,7 +509,10 @@ async function renderOverall(){
  '</div>';
  bindBack('home');bindDays();paintCards();
  // Revalidate saved values against the server without delaying the first visible meters.
- const loaded=await getSummaries(sessions,true);
+ const prefetchKey=sessions.map(sessionKey).join('|');
+ const loaded=await (summaryPrefetchKey===prefetchKey&&summaryPrefetchPromise
+  ?summaryPrefetchPromise
+  :getSummaries(sessions,true));
  if(id!==pageVersion||state.page!=='overall')return;
  loaded.forEach((summary,i)=>{if(summary)results[i]=summary});
  paintCards();
@@ -667,7 +688,11 @@ window.addEventListener('online',()=>{if(state.page!=='admin')retryPublicConnect
 if(!navigator.onLine)showConnectionStatus('You are offline. Cached information may be out of date.',true);
 const messageBell=document.getElementById('messageBell');if(messageBell)messageBell.onclick=()=>{messagePanelOpen=!messagePanelOpen;renderMessageCenter()};
 render();
-loadPublic().then(changed=>{if(changed&&(state.page==='home'||state.page==='category'))render()}).catch(()=>{});
+if(state.page!=='admin')prefetchDailySummaries();
+loadPublic().then(changed=>{
+ if(state.page!=='admin')prefetchDailySummaries();
+ if(changed&&(state.page==='home'||state.page==='category'))render();
+}).catch(()=>{});
 if(state.page!=='admin')loadMessages(true);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(state.page==='rate')refreshRateMeter();else if(state.page==='overall'&&overallRefresh)overallRefresh();if(state.page!=='admin')loadMessages(true)}});
 
