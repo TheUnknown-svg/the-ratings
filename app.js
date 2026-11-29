@@ -152,9 +152,19 @@ async function loadPublic(force=false){
  })();
  return publicDataPromise;
 }
-let homepageRealtimeClient=null,homepageRealtimeChannel=null,publicSiteRealtimeChannel=null;
+let homepageRealtimeClient=null,homepageRealtimeChannel=null,publicSiteRealtimeChannel=null,supabaseLoading=false;
 function startHomepageRealtime(){
- if(!window.supabase?.createClient||homepageRealtimeChannel)return;
+ if(homepageRealtimeChannel||supabaseLoading)return;
+ if(!window.supabase?.createClient){
+  supabaseLoading=true;
+  const script=document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js';
+  script.async=true;
+  script.onload=()=>{supabaseLoading=false;startHomepageRealtime()};
+  script.onerror=()=>{supabaseLoading=false};
+  document.head.appendChild(script);
+  return;
+ }
  try{
   homepageRealtimeClient=window.supabase.createClient(SUPABASE_URL,API_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
   homepageRealtimeChannel=homepageRealtimeClient.channel('homepage-copy')
