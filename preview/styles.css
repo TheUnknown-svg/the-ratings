@@ -342,7 +342,7 @@ textarea,.field{background:#0b0f18;border-color:rgba(160,170,200,.22);color:#f4f
 .rating-value-4{color:#d5a2ff;background:rgba(184,63,242,.12)}
 .rating-admin-review{margin:9px 0 5px;color:#e2e6f2;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .rating-admin-time{color:#8e98af;font-size:10px}
-.rating-correction{display:grid;grid-template-columns:minmax(140px,.7fr) minmax(180px,1.5fr) auto;align-items:end;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(160,170,200,.12)}
+.rating-correction{display:grid;grid-template-columns:minmax(140px,1fr) auto;align-items:end;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(160,170,200,.12)}
 .rating-correction label{grid-column:1/-1;color:#aeb6c9;font-size:11px}
 .rating-correction .field{width:100%;min-width:0}
 .rating-correction button{white-space:nowrap}
