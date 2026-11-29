@@ -3,6 +3,7 @@ const MEALS=['breakfast','lunch','dinner'];
 const LEVELS=['Very Bad','Bad','Good','Very Good'];
 const COLORS=['#F45F82','#FFBE00','#00C995','#B83FF2'];
 const API_URL='https://vvgvjfghtkhnqvbhjqcb.supabase.co/functions/v1/unknown-ratings-api';
+const SUPABASE_URL='https://vvgvjfghtkhnqvbhjqcb.supabase.co';
 const AUTH_URL='https://vvgvjfghtkhnqvbhjqcb.supabase.co/auth/v1';
 const API_KEY='sb_publishable_T_WBo0M8GVAE3Eo-bY6QQA_E1YX20vm';
 const app=document.getElementById('app');
@@ -129,6 +130,22 @@ async function loadPublic(){
   }
  })();
  return publicDataPromise;
+}
+let homepageRealtimeClient=null,homepageRealtimeChannel=null;
+function startHomepageRealtime(){
+ if(!window.supabase?.createClient||homepageRealtimeChannel)return;
+ try{
+  homepageRealtimeClient=window.supabase.createClient(SUPABASE_URL,API_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+  homepageRealtimeChannel=homepageRealtimeClient.channel('homepage-copy')
+   .on('broadcast',{event:'homepage_copy_updated'},({payload})=>{
+    const next=payload?.homepage_copy;
+    if(!next||typeof next.title!=='string'||typeof next.description!=='string'||typeof next.eyebrow!=='string')return;
+    homepageCopy={...DEFAULT_HOMEPAGE_COPY,...next};
+    savePublicCache();
+    if(state.page==='home')renderHome();
+   })
+   .subscribe();
+ }catch(error){console.warn('Homepage live updates unavailable:',error);homepageRealtimeChannel=null}
 }
 function schedule(day,meal){return schedules.find(x=>Number(x.weekday)===day&&x.meal===meal)||null}
 function eventsFor(day,meal){const date=dateFor(day);return events.filter(e=>e.event_date===date&&e.meal===meal)}
@@ -508,7 +525,7 @@ async function renderAdmin(){
  const homepageCopyForm=document.getElementById('homepageCopyForm');
  const updateHomepagePreview=()=>{document.getElementById('homeCopyPreviewEyebrow').textContent=document.getElementById('homeEyebrow').value;document.getElementById('homeCopyPreviewTitle').textContent=document.getElementById('homeTitle').value;document.getElementById('homeCopyPreviewDescription').textContent=document.getElementById('homeDescription').value};
  ['homeEyebrow','homeTitle','homeDescription'].forEach(id=>document.getElementById(id).addEventListener('input',updateHomepagePreview));
- homepageCopyForm.onsubmit=async ev=>{ev.preventDefault();const btn=document.getElementById('saveHomepageCopy'),msg=document.getElementById('homepageCopyMsg');const next={eyebrow:document.getElementById('homeEyebrow').value.trim(),title:document.getElementById('homeTitle').value.trim(),description:document.getElementById('homeDescription').value.trim()};btn.disabled=true;msg.textContent='Saving…';try{const result=await api('admin-save-homepage-copy',{...next,previous_value:homepageCopy},adminSession.access_token);homepageCopy={...DEFAULT_HOMEPAGE_COPY,...result.homepage_copy};msg.textContent='Homepage text saved. It will appear on the public site after its next data refresh.';savePublicCache()}catch(err){msg.textContent=err.message}finally{btn.disabled=false}};
+ homepageCopyForm.onsubmit=async ev=>{ev.preventDefault();const btn=document.getElementById('saveHomepageCopy'),msg=document.getElementById('homepageCopyMsg');const next={eyebrow:document.getElementById('homeEyebrow').value.trim(),title:document.getElementById('homeTitle').value.trim(),description:document.getElementById('homeDescription').value.trim()};btn.disabled=true;msg.textContent='Saving…';try{const result=await api('admin-save-homepage-copy',{...next,previous_value:homepageCopy},adminSession.access_token);homepageCopy={...DEFAULT_HOMEPAGE_COPY,...result.homepage_copy};msg.textContent=result.realtime_sent?'Homepage text saved. Open public pages updated instantly.':'Homepage text saved. Public pages will update when they reconnect or refresh.';savePublicCache()}catch(err){msg.textContent=err.message}finally{btn.disabled=false}};
  document.getElementById('auditSearch').oninput=e=>{const host=document.querySelector('#admin-activity .audit-list');if(host)host.innerHTML=renderAuditRows(auditRows,e.target.value)};
  document.getElementById('refreshAudit').onclick=refreshAdminAudit;
  document.getElementById("applyRatingFilters").onclick=()=>loadRatingRows(0);
@@ -556,6 +573,7 @@ if(location.hash===ADMIN_HASH)state.page='admin';
 historyDepth=0;try{history.replaceState(snap(),'',state.page==='admin'?ADMIN_HASH:'#'+state.page)}catch{}
 restorePublicCache();
 try{const cached=JSON.parse(safeRead('tu_v2_public_messages')||'null');if(cached&&Date.now()-cached.savedAt<86400000){messages=Array.isArray(cached.messages)?cached.messages:[];messageReadIds=Array.isArray(cached.read_ids)?cached.read_ids:[]}}catch{}
+startHomepageRealtime();
 const messageBell=document.getElementById('messageBell');if(messageBell)messageBell.onclick=()=>{messagePanelOpen=!messagePanelOpen;renderMessageCenter()};
 render();
 ensureVisitTicket().catch(()=>{});
