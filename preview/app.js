@@ -41,6 +41,20 @@ function visitorToken(){
 }
 function adminStore(){try{const raw=sessionStorage.getItem('tu_v2_admin_session');return raw?JSON.parse(raw):null}catch{return null}}
 function setAdminStore(v){adminSession=v;try{if(v)sessionStorage.setItem('tu_v2_admin_session',JSON.stringify(v));else sessionStorage.removeItem('tu_v2_admin_session')}catch{}}
+function adminTokenExpiry(session){
+ if(Number.isFinite(Number(session?.expires_at))&&Number(session.expires_at)>0)return Number(session.expires_at);
+ try{const payload=String(session?.access_token||'').split('.')[1];if(!payload)return 0;const normalized=payload.replace(/-/g,'+').replace(/_/g,'/');return Number(JSON.parse(atob(normalized)).exp)||0}catch{return 0}
+}
+async function refreshAdminSessionIfNeeded(){
+ if(!adminSession?.access_token)return false;
+ const expiry=adminTokenExpiry(adminSession);
+ if(!expiry||expiry*1000>Date.now()+90000)return true;
+ if(!adminSession.refresh_token)return false;
+ const response=await fetch(AUTH_URL+'/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json','apikey':API_KEY},body:JSON.stringify({refresh_token:adminSession.refresh_token})});
+ let refreshed={};try{refreshed=await response.json()}catch{}
+ if(!response.ok||!refreshed.access_token)throw new Error(refreshed.msg||refreshed.message||'Admin session expired. Please sign in again.');
+ setAdminStore(refreshed);return true;
+}
 adminSession=adminStore();
 
 const TURNSTILE_SITE_KEY='0x4AAAAAAGWsc1KdmocEnq-D',VISIT_TICKET_KEY='tu_v2_visit_ticket';
@@ -408,7 +422,7 @@ async function renderOverall(){
 }
 async function verifyAdmin(){
  if(!adminSession?.access_token)return false;
- try{const r=await api('admin-check',{},adminSession.access_token);return !!r.is_admin}
+ try{if(!await refreshAdminSessionIfNeeded()){setAdminStore(null);return false}const r=await api('admin-check',{},adminSession.access_token);if(!r.is_admin){setAdminStore(null);return false}return true}
  catch{setAdminStore(null);return false}
 }
 function renderAdminLogin(error=''){
