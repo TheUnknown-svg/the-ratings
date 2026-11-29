@@ -613,6 +613,7 @@ async function renderAdmin(){
  document.getElementById('messageFilter').onchange=e=>{document.getElementById('adminMessageList').innerHTML=renderMessages(e.target.value);bindMessageActions()};bindMessageActions();
 }
 function render(){
+ if(state.page!=='admin')startHomepageRealtime();
  if(poll){clearInterval(poll);poll=null}
  if(messagePoll){clearInterval(messagePoll);messagePoll=null}
  if(state.page!=='admin')messagePoll=setInterval(()=>{if(document.visibilityState==='visible')loadMessages(true)},25000);
@@ -629,7 +630,7 @@ if(location.hash===ADMIN_HASH)state.page='admin';
 historyDepth=0;try{history.replaceState(snap(),'',state.page==='admin'?ADMIN_HASH:'#'+state.page)}catch{}
 restorePublicCache();
 try{const cached=JSON.parse(safeRead('tu_v2_public_messages')||'null');if(cached&&Date.now()-cached.savedAt<86400000){messages=Array.isArray(cached.messages)?cached.messages:[];messageReadIds=Array.isArray(cached.read_ids)?cached.read_ids:[]}}catch{}
-startHomepageRealtime();
+if(state.page!=='admin')startHomepageRealtime();
 const connectionStatus=document.getElementById('connectionStatus');
 const connectionStatusText=document.getElementById('connectionStatusText');
 const connectionRetry=document.getElementById('connectionRetry');
