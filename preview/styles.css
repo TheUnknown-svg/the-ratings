@@ -747,3 +747,41 @@ textarea,.field{background:#0b0f18;border-color:rgba(160,170,200,.22);color:#f4f
  .connection-status{align-items:flex-start;flex-direction:column;gap:8px}
  .connection-status button{align-self:flex-end}
 }
+
+
+/* Subtle homepage ambience — CSS-only, so it adds no polling or script work. */
+#app>.hero{
+  position:relative;
+  isolation:isolate;
+}
+#app>.hero::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:-44px;
+  right:-34px;
+  width:clamp(150px,30vw,230px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(184,63,242,.22) 0%,rgba(184,63,242,.08) 38%,transparent 72%);
+  filter:blur(9px);
+  opacity:.78;
+  pointer-events:none;
+  animation:heroAmbientGlow 13s ease-in-out infinite alternate;
+}
+#app>.grid .tile .emoji{
+  display:inline-block;
+  transform-origin:50% 65%;
+  animation:mealIconFloat 5.8s ease-in-out infinite;
+}
+#app>.grid .tile:nth-child(2) .emoji{animation-delay:-1.4s}
+#app>.grid .tile:nth-child(3) .emoji{animation-delay:-2.8s}
+#app>.grid .tile:nth-child(4) .emoji{animation-delay:-4.2s}
+@keyframes heroAmbientGlow{
+  from{transform:translate3d(-7px,4px,0) scale(.94);opacity:.55}
+  to{transform:translate3d(9px,-5px,0) scale(1.08);opacity:.9}
+}
+@keyframes mealIconFloat{
+  0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+  50%{transform:translate3d(0,-3px,0) rotate(-2deg)}
+}
