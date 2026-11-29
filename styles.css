@@ -795,3 +795,21 @@ textarea,.field{background:#0b0f18;border-color:rgba(160,170,200,.22);color:#f4f
 /* Keep the soft glow above the hero background while text stays crisp. */
 #app>.hero::before{z-index:0}
 #app>.hero>*{position:relative;z-index:1}
+
+
+/* Clear but calm homepage motion: visible slow drift, no flashing or opacity pulsing. */
+#app>.hero{position:relative;isolation:isolate;overflow:visible}
+#app>.hero::before{
+  content:"";position:absolute;z-index:0;top:-52px;right:-24px;width:clamp(190px,42vw,280px);aspect-ratio:1;
+  border-radius:50%;pointer-events:none;filter:blur(18px);
+  background:radial-gradient(circle,rgba(184,63,242,.19) 0%,rgba(184,63,242,.09) 38%,rgba(184,63,242,0) 72%);
+  transform:translate3d(-7px,4px,0) scale(.98);animation:heroGlowDrift 13s ease-in-out infinite alternate;
+}
+#app>.hero>*{position:relative;z-index:1}
+#app>.grid .tile .emoji{display:inline-block;transform-origin:50% 70%;animation:mealIconDrift 5.8s ease-in-out infinite}
+#app>.grid .tile:nth-child(2) .emoji{animation-delay:-1.45s}
+#app>.grid .tile:nth-child(3) .emoji{animation-delay:-2.9s}
+#app>.grid .tile:nth-child(4) .emoji{animation-delay:-4.35s}
+@keyframes heroGlowDrift{from{transform:translate3d(-7px,4px,0) scale(.98)}to{transform:translate3d(8px,-5px,0) scale(1.035)}}
+@keyframes mealIconDrift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-4px,0) scale(1.035)}}
+@media(prefers-reduced-motion:reduce){#app>.hero::before,#app>.grid .tile .emoji{animation:none!important}}
