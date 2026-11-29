@@ -857,3 +857,87 @@ textarea,.field{background:#0b0f18;border-color:rgba(160,170,200,.22);color:#f4f
  #liveMeter .legend{grid-template-columns:1fr}
  #votePanel .rate{font-size:9px}
 }
+
+
+/* Meter presentation: spacious gauge above a full-width, easy-scan legend. */
+#liveMeter .meter-layout,
+.result-card .meter-layout,
+.result-card:first-child .meter-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr)!important;
+  justify-items:center;
+  align-items:center;
+  gap:18px;
+  padding:clamp(14px,2.5vw,24px);
+}
+#liveMeter .meter,
+.result-card .meter{
+  width:100%;
+  min-width:0;
+}
+#liveMeter .gauge{
+  width:min(100%,620px);
+  max-width:100%;
+  height:auto;
+}
+.result-card .gauge{
+  width:min(100%,420px);
+  max-width:100%;
+  height:auto;
+}
+.result-card:first-child .gauge{
+  width:min(100%,620px);
+}
+#liveMeter .legend,
+.result-card .legend{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:9px;
+  width:min(100%,680px);
+  max-width:680px;
+}
+#liveMeter .legendline,
+.result-card .legendline{
+  display:grid;
+  grid-template-columns:14px minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px;
+  min-height:52px;
+  padding:11px 15px;
+  border-radius:13px;
+  font-size:clamp(13px,1.5vw,16px);
+}
+#liveMeter .legendline .dot,
+.result-card .legendline .dot{
+  width:13px;
+  height:13px;
+}
+#liveMeter .legendline b,
+.result-card .legendline b{
+  min-width:56px;
+  padding:5px 10px;
+  font-size:clamp(12px,1.35vw,15px);
+}
+@media(max-width:650px){
+  #liveMeter .meter-layout,
+  .result-card .meter-layout{
+    gap:14px;
+    padding:12px;
+  }
+  #liveMeter .gauge,
+  .result-card .gauge{
+    width:100%;
+    max-width:480px;
+  }
+  #liveMeter .legend,
+  .result-card .legend{
+    grid-template-columns:minmax(0,1fr);
+    gap:8px;
+  }
+  #liveMeter .legendline,
+  .result-card .legendline{
+    min-height:49px;
+    padding:10px 12px;
+    font-size:13px;
+  }
+}
