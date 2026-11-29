@@ -111,9 +111,12 @@ async function loadMessages(force=false){
  return messagePromise;
 }
 
-async function loadPublic(){
- if(publicDataLoaded)return;
- if(publicDataPromise)return publicDataPromise;
+async function loadPublic(force=false){
+ if(!force&&publicDataLoaded)return;
+ if(publicDataPromise){
+  if(force)return publicDataPromise.then(()=>loadPublic(true));
+  return publicDataPromise;
+ }
  connectionIssue='';
  publicDataPromise=(async()=>{
   try{
@@ -131,7 +134,7 @@ async function loadPublic(){
  })();
  return publicDataPromise;
 }
-let homepageRealtimeClient=null,homepageRealtimeChannel=null;
+let homepageRealtimeClient=null,homepageRealtimeChannel=null,publicSiteRealtimeChannel=null;
 function startHomepageRealtime(){
  if(!window.supabase?.createClient||homepageRealtimeChannel)return;
  try{
@@ -145,7 +148,15 @@ function startHomepageRealtime(){
     if(state.page==='home')renderHome();
    })
    .subscribe();
- }catch(error){console.warn('Homepage live updates unavailable:',error);homepageRealtimeChannel=null}
+  publicSiteRealtimeChannel=homepageRealtimeClient.channel('public-site')
+   .on('broadcast',{event:'public_data_updated'},async()=>{
+    await loadPublic(true);
+    if(['home','category','overall'].includes(state.page))render();
+    else if(state.page==='rate')refreshRateMeter();
+   })
+   .on('broadcast',{event:'public_messages_updated'},()=>loadMessages(true))
+   .subscribe();
+ }catch(error){console.warn('Public live updates unavailable:',error);homepageRealtimeChannel=null;publicSiteRealtimeChannel=null}
 }
 function schedule(day,meal){return schedules.find(x=>Number(x.weekday)===day&&x.meal===meal)||null}
 function eventsFor(day,meal){const date=dateFor(day);return events.filter(e=>e.event_date===date&&e.meal===meal)}
@@ -316,7 +327,7 @@ async function renderRate(){
  bindBack(state.meal==='dinner'?'category':'home');
  let chosen=existing;const review=document.getElementById('reviewText');
  review.oninput=()=>document.getElementById('reviewCount').textContent=review.value.length+'/500';
- app.querySelectorAll('.rate').forEach(b=>b.onclick=()=>{chosen=Number(b.dataset.v);app.querySelectorAll('.rate').forEach(x=>x.classList.toggle('selected',x===b));document.getElementById('send').disabled=false});
+ app.querySelectorAll('.rate').forEach(b=>{b.setAttribute('aria-pressed',String(Number(b.dataset.v)===chosen));b.onclick=()=>{chosen=Number(b.dataset.v);app.querySelectorAll('.rate').forEach(x=>{const selected=x===b;x.classList.toggle('selected',selected);x.setAttribute('aria-pressed',String(selected))});document.getElementById('send').disabled=false}});
  document.getElementById('vote').onsubmit=e=>e.preventDefault();
   document.getElementById('send').addEventListener('click',async()=>{if(!chosen)return;
   const btn=document.getElementById('send'),msg=document.getElementById('message');btn.disabled=true;btn.textContent=savedRecord?'Updating…':'Posting…';
@@ -580,7 +591,7 @@ ensureVisitTicket().catch(()=>{});
 loadPublic().then(()=>{if(state.page==='home'||state.page==='category')render()}).catch(()=>{});
 loadMessages(true).then(()=>{if(state.page==='home')renderHome()});
 if(messagePoll)clearInterval(messagePoll);messagePoll=setInterval(()=>{if(document.visibilityState==='visible')loadMessages(true)},25000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(state.page==='rate')refreshRateMeter();loadMessages(true)}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(state.page==='rate')refreshRateMeter();else if(state.page==='overall'&&overallRefresh)overallRefresh();loadMessages(true)}});
 
 function getPercentLabels(counts){
  const total=counts.reduce((a,b)=>a+b,0);
