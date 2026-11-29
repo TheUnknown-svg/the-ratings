@@ -45,10 +45,10 @@ function adminTokenExpiry(session){
  if(Number.isFinite(Number(session?.expires_at))&&Number(session.expires_at)>0)return Number(session.expires_at);
  try{const payload=String(session?.access_token||'').split('.')[1];if(!payload)return 0;const normalized=payload.replace(/-/g,'+').replace(/_/g,'/');return Number(JSON.parse(atob(normalized)).exp)||0}catch{return 0}
 }
-async function refreshAdminSessionIfNeeded(){
+async function refreshAdminSessionIfNeeded(force=false){
  if(!adminSession?.access_token)return false;
  const expiry=adminTokenExpiry(adminSession);
- if(!expiry||expiry*1000>Date.now()+90000)return true;
+ if(!force&&(!expiry||expiry*1000>Date.now()+90000))return true;
  if(!adminSession.refresh_token)return false;
  const response=await fetch(AUTH_URL+'/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json','apikey':API_KEY},body:JSON.stringify({refresh_token:adminSession.refresh_token})});
  let refreshed={};try{refreshed=await response.json()}catch{}
@@ -75,9 +75,14 @@ function ensureVisitTicket(){
 }
 
 async function api(action,data={},token=null){
- const bearer=token||API_KEY,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+ let bearer=token||API_KEY;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+ const send=()=>fetch(API_URL,{method:'POST',cache:'no-store',credentials:'omit',signal:controller.signal,headers:{'Content-Type':'application/json','apikey':API_KEY,'Authorization':'Bearer '+bearer},body:JSON.stringify({action,...data})});
  try{
-  const res=await fetch(API_URL,{method:'POST',cache:'no-store',credentials:'omit',signal:controller.signal,headers:{'Content-Type':'application/json','apikey':API_KEY,'Authorization':'Bearer '+bearer},body:JSON.stringify({action,...data})});
+  let res=await send();
+  if(res.status===401&&token&&adminSession?.refresh_token){
+   try{await refreshAdminSessionIfNeeded(true);bearer=adminSession.access_token;res=await send()}
+   catch{setAdminStore(null);throw new Error('Admin session expired. Please sign in again.')}
+  }
   let json={};try{json=await res.json()}catch{}
   if(!res.ok||json.success===false)throw new Error(json.error||'Request failed ('+res.status+')');
   return json;
