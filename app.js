@@ -604,6 +604,8 @@ async function renderAdmin(){
 }
 function render(){
  if(poll){clearInterval(poll);poll=null}
+ if(messagePoll){clearInterval(messagePoll);messagePoll=null}
+ if(state.page!=='admin')messagePoll=setInterval(()=>{if(document.visibilityState==='visible')loadMessages(true)},25000);
  if(state.page==='home')renderHome();
  else if(state.page==='category')renderCategory();
  else if(state.page==='rate'){renderRate();poll=setInterval(()=>{if(document.visibilityState==='visible'&&state.page==='rate')refreshRateMeter()},20000)}
@@ -644,11 +646,9 @@ window.addEventListener('online',()=>{if(state.page!=='admin')retryPublicConnect
 if(!navigator.onLine)showConnectionStatus('You are offline. Cached information may be out of date.',true);
 const messageBell=document.getElementById('messageBell');if(messageBell)messageBell.onclick=()=>{messagePanelOpen=!messagePanelOpen;renderMessageCenter()};
 render();
-ensureVisitTicket().catch(()=>{});
 loadPublic().then(changed=>{if(changed&&(state.page==='home'||state.page==='category'))render()}).catch(()=>{});
-loadMessages(true);
-if(messagePoll)clearInterval(messagePoll);messagePoll=setInterval(()=>{if(document.visibilityState==='visible')loadMessages(true)},25000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(state.page==='rate')refreshRateMeter();else if(state.page==='overall'&&overallRefresh)overallRefresh();loadMessages(true)}});
+if(state.page!=='admin')loadMessages(true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(state.page==='rate')refreshRateMeter();else if(state.page==='overall'&&overallRefresh)overallRefresh();if(state.page!=='admin')loadMessages(true)}});
 
 function getPercentLabels(counts){
  const total=counts.reduce((a,b)=>a+b,0);
