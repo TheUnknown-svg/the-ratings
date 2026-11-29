@@ -155,6 +155,19 @@ function startHomepageRealtime(){
     else if(state.page==='rate')refreshRateMeter();
    })
    .on('broadcast',{event:'public_messages_updated'},()=>loadMessages(true))
+   .on('broadcast',{event:'rating_updated'},({payload})=>{
+    if(!payload||typeof payload.meal!=='string'||typeof payload.category!=='string')return;
+    const key=payload.event_id?'event_'+payload.event_id:[payload.rating_date,payload.meal,payload.category].join('_');
+    summaryCache.delete(key);
+    try{localStorage.removeItem('tu_v2_summary_'+key)}catch{}
+    if(state.page==='overall'){
+     if(overallRefresh)overallRefresh();
+     else render();
+    }else if(state.page==='rate'){
+     const current=sessionFor(state.day,state.meal,state.category);
+     if(sessionKey(current)===key)refreshRateMeter();
+    }
+   })
    .subscribe();
  }catch(error){console.warn('Public live updates unavailable:',error);homepageRealtimeChannel=null;publicSiteRealtimeChannel=null}
 }
