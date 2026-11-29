@@ -598,6 +598,29 @@ historyDepth=0;try{history.replaceState(snap(),'',state.page==='admin'?ADMIN_HAS
 restorePublicCache();
 try{const cached=JSON.parse(safeRead('tu_v2_public_messages')||'null');if(cached&&Date.now()-cached.savedAt<86400000){messages=Array.isArray(cached.messages)?cached.messages:[];messageReadIds=Array.isArray(cached.read_ids)?cached.read_ids:[]}}catch{}
 startHomepageRealtime();
+const connectionStatus=document.getElementById('connectionStatus');
+const connectionStatusText=document.getElementById('connectionStatusText');
+const connectionRetry=document.getElementById('connectionRetry');
+function showConnectionStatus(message,canRetry=false){
+ if(!connectionStatus||state.page==='admin')return;
+ connectionStatusText.textContent=message;
+ connectionStatus.hidden=false;
+ connectionRetry.hidden=!canRetry;
+}
+async function retryPublicConnection(){
+ if(!navigator.onLine){showConnectionStatus('You appear to be offline. Check your connection and retry.',true);return}
+ showConnectionStatus('Connection restored. Refreshing public data…',false);
+ await Promise.allSettled([loadPublic(true),loadMessages(true)]);
+ if(state.page==='overall'&&overallRefresh)await overallRefresh();
+ else if(state.page==='rate')await refreshRateMeter();
+ else if(['home','category'].includes(state.page))render();
+ if(connectionIssue)showConnectionStatus('Connection restored, but some live data could not be refreshed. Please retry.',true);
+ else if(connectionStatus)connectionStatus.hidden=true;
+}
+if(connectionRetry)connectionRetry.onclick=retryPublicConnection;
+window.addEventListener('offline',()=>showConnectionStatus('You are offline. Cached information may be out of date.',true));
+window.addEventListener('online',()=>{if(state.page!=='admin')retryPublicConnection()});
+if(!navigator.onLine)showConnectionStatus('You are offline. Cached information may be out of date.',true);
 const messageBell=document.getElementById('messageBell');if(messageBell)messageBell.onclick=()=>{messagePanelOpen=!messagePanelOpen;renderMessageCenter()};
 render();
 ensureVisitTicket().catch(()=>{});
