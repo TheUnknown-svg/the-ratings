@@ -91,7 +91,7 @@ function ensureVisitTicket(){
 
 async function api(action,data={},token=null){
  let bearer=token||API_KEY;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
- const send=()=>fetch(API_URL,{method:'POST',cache:'no-store',credentials:'omit',signal:controller.signal,headers:{'Content-Type':'application/json','apikey':API_KEY,'Authorization':'Bearer '+bearer},body:JSON.stringify({action,...data})});
+ const send=()=>fetch(API_URL,{method:'POST',cache:'no-store',credentials:'omit',signal:controller.signal,headers:{'Content-Type':'application/json',...(action==='rating-summary'||action==='rating-summaries'?{'x-region':'ap-southeast-1'}:{}),'apikey':API_KEY,'Authorization':'Bearer '+bearer},body:JSON.stringify({action,...data})});
  try{
   let res=await send();
   if(res.status===401&&token&&adminSession?.refresh_token){
