@@ -791,3 +791,7 @@ textarea,.field{background:#0b0f18;border-color:rgba(160,170,200,.22);color:#f4f
     animation:none!important;
   }
 }
+
+/* Keep the soft glow above the hero background while text stays crisp. */
+#app>.hero::before{z-index:0}
+#app>.hero>*{position:relative;z-index:1}
