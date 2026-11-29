@@ -112,22 +112,29 @@ async function loadMessages(force=false){
 }
 
 async function loadPublic(force=false){
- if(!force&&publicDataLoaded)return;
+ if(!force&&publicDataLoaded)return false;
  if(publicDataPromise){
-  if(force)return publicDataPromise.then(()=>loadPublic(true));
+  if(force)return publicDataPromise.then(changed=>changed||loadPublic(true));
   return publicDataPromise;
  }
  connectionIssue='';
  publicDataPromise=(async()=>{
   try{
    const result=await api('public-data');
-   schedules=result.schedule||[];
-   events=result.events||[];
-   homepageCopy={...DEFAULT_HOMEPAGE_COPY,...(result.homepage_copy||{})};
+   const nextSchedules=Array.isArray(result.schedule)?result.schedule:[];
+   const nextEvents=Array.isArray(result.events)?result.events:[];
+   const nextCopy={...DEFAULT_HOMEPAGE_COPY,...(result.homepage_copy||{})};
+   const changed=JSON.stringify({schedules,events,homepageCopy})!==JSON.stringify({schedules:nextSchedules,events:nextEvents,homepageCopy:nextCopy});
+   schedules=nextSchedules;
+   events=nextEvents;
+   homepageCopy=nextCopy;
    publicDataLoaded=true;
    savePublicCache();
+   return changed;
   }catch{
+   const changed=connectionIssue!=='Live data is temporarily unavailable. Please retry.';
    connectionIssue='Live data is temporarily unavailable. Please retry.';
+   return changed;
   }finally{
    publicDataPromise=null;
   }
@@ -143,15 +150,17 @@ function startHomepageRealtime(){
    .on('broadcast',{event:'homepage_copy_updated'},({payload})=>{
     const next=payload?.homepage_copy;
     if(!next||typeof next.title!=='string'||typeof next.description!=='string'||typeof next.eyebrow!=='string')return;
-    homepageCopy={...DEFAULT_HOMEPAGE_COPY,...next};
+    const updated={...DEFAULT_HOMEPAGE_COPY,...next};
+    if(JSON.stringify(updated)===JSON.stringify(homepageCopy))return;
+    homepageCopy=updated;
     savePublicCache();
     if(state.page==='home')renderHome();
    })
    .subscribe();
   publicSiteRealtimeChannel=homepageRealtimeClient.channel('public-site')
    .on('broadcast',{event:'public_data_updated'},async()=>{
-    await loadPublic(true);
-    if(['home','category','overall'].includes(state.page))render();
+    const changed=await loadPublic(true);
+    if(changed&&['home','category','overall'].includes(state.page))render();
     else if(state.page==='rate')refreshRateMeter();
    })
    .on('broadcast',{event:'public_messages_updated'},()=>loadMessages(true))
@@ -610,10 +619,11 @@ function showConnectionStatus(message,canRetry=false){
 async function retryPublicConnection(){
  if(!navigator.onLine){showConnectionStatus('You appear to be offline. Check your connection and retry.',true);return}
  showConnectionStatus('Connection restored. Refreshing public data…',false);
- await Promise.allSettled([loadPublic(true),loadMessages(true)]);
+ const results=await Promise.allSettled([loadPublic(true),loadMessages(true)]);
+ const dataChanged=results[0].status==='fulfilled'&&results[0].value===true;
  if(state.page==='overall'&&overallRefresh)await overallRefresh();
  else if(state.page==='rate')await refreshRateMeter();
- else if(['home','category'].includes(state.page))render();
+ else if(dataChanged&&['home','category'].includes(state.page))render();
  if(connectionIssue)showConnectionStatus('Connection restored, but some live data could not be refreshed. Please retry.',true);
  else if(connectionStatus)connectionStatus.hidden=true;
 }
@@ -624,8 +634,8 @@ if(!navigator.onLine)showConnectionStatus('You are offline. Cached information m
 const messageBell=document.getElementById('messageBell');if(messageBell)messageBell.onclick=()=>{messagePanelOpen=!messagePanelOpen;renderMessageCenter()};
 render();
 ensureVisitTicket().catch(()=>{});
-loadPublic().then(()=>{if(state.page==='home'||state.page==='category')render()}).catch(()=>{});
-loadMessages(true).then(()=>{if(state.page==='home')renderHome()});
+loadPublic().then(changed=>{if(changed&&(state.page==='home'||state.page==='category'))render()}).catch(()=>{});
+loadMessages(true);
 if(messagePoll)clearInterval(messagePoll);messagePoll=setInterval(()=>{if(document.visibilityState==='visible')loadMessages(true)},25000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(state.page==='rate')refreshRateMeter();else if(state.page==='overall'&&overallRefresh)overallRefresh();loadMessages(true)}});
 
