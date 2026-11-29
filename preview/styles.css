@@ -749,7 +749,7 @@ textarea,.field{background:#0b0f18;border-color:rgba(160,170,200,.22);color:#f4f
 }
 
 
-/* Subtle homepage ambience — CSS-only, so it adds no polling or script work. */
+/* Gentle homepage ambience: transform-only motion avoids opacity flicker. */
 #app>.hero{
   position:relative;
   isolation:isolate;
@@ -758,30 +758,36 @@ textarea,.field{background:#0b0f18;border-color:rgba(160,170,200,.22);color:#f4f
   content:"";
   position:absolute;
   z-index:-1;
-  top:-44px;
-  right:-34px;
-  width:clamp(150px,30vw,230px);
+  top:-42px;
+  right:-32px;
+  width:clamp(150px,30vw,220px);
   aspect-ratio:1;
   border-radius:50%;
-  background:radial-gradient(circle,rgba(184,63,242,.22) 0%,rgba(184,63,242,.08) 38%,transparent 72%);
-  filter:blur(9px);
-  opacity:.78;
+  background:radial-gradient(circle,rgba(184,63,242,.105) 0%,rgba(184,63,242,.035) 42%,transparent 72%);
+  filter:blur(13px);
   pointer-events:none;
-  animation:heroAmbientGlow 13s ease-in-out infinite alternate;
+  transform:translate3d(0,0,0) scale(1);
+  animation:heroAmbientGlow 18s ease-in-out infinite alternate;
 }
 #app>.grid .tile .emoji{
   display:inline-block;
   transform-origin:50% 65%;
-  animation:mealIconFloat 5.8s ease-in-out infinite;
+  animation:mealIconFloat 7.5s ease-in-out infinite;
 }
-#app>.grid .tile:nth-child(2) .emoji{animation-delay:-1.4s}
-#app>.grid .tile:nth-child(3) .emoji{animation-delay:-2.8s}
-#app>.grid .tile:nth-child(4) .emoji{animation-delay:-4.2s}
+#app>.grid .tile:nth-child(2) .emoji{animation-delay:-1.8s}
+#app>.grid .tile:nth-child(3) .emoji{animation-delay:-3.6s}
+#app>.grid .tile:nth-child(4) .emoji{animation-delay:-5.4s}
 @keyframes heroAmbientGlow{
-  from{transform:translate3d(-7px,4px,0) scale(.94);opacity:.55}
-  to{transform:translate3d(9px,-5px,0) scale(1.08);opacity:.9}
+  from{transform:translate3d(-4px,2px,0) scale(.985)}
+  to{transform:translate3d(4px,-3px,0) scale(1.015)}
 }
 @keyframes mealIconFloat{
-  0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
-  50%{transform:translate3d(0,-3px,0) rotate(-2deg)}
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(0,-2px,0)}
+}
+@media (prefers-reduced-motion:reduce){
+  #app>.hero::before,
+  #app>.grid .tile .emoji{
+    animation:none!important;
+  }
 }
