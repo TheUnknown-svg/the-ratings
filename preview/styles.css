@@ -321,3 +321,35 @@ textarea,.field{background:#0b0f18;border-color:rgba(160,170,200,.22);color:#f4f
 @media(prefers-reduced-motion:reduce){.message-center,.announcement{scroll-behavior:auto}}
 
 .admin-nav button{flex:0 0 auto;padding:8px 11px;border:0;border-radius:20px;background:#171c29;color:#d8dced;font-size:11px;font-weight:750;min-height:34px}
+
+
+/* Vote Management: responsive moderation cards and clear bulk-action controls. */
+.rating-filters{margin-top:16px}
+.rating-filters .adminbox{min-width:0}
+.rating-filters .field{width:100%;margin:5px 0 10px}
+.rating-bulk-tools{display:grid;gap:9px;margin:18px 0;padding:14px;border:1px solid rgba(255,112,112,.2);border-radius:15px;background:rgba(255,112,112,.035)}
+.rating-bulk-tools .field{width:100%;min-height:72px}
+.rating-bulk-tools .checkline{margin:0}
+.rating-admin-list{display:grid;gap:10px;margin-top:14px}
+.rating-admin-row{min-width:0;padding:14px;border:1px solid rgba(160,170,200,.16);border-radius:15px;background:rgba(255,255,255,.025)}
+.rating-admin-top,.rating-admin-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rating-admin-meta{margin-top:8px}
+.rating-admin-meta strong{font-size:12px;letter-spacing:.04em}
+.rating-value{display:inline-flex;align-items:center;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:800;background:rgba(255,255,255,.06)}
+.rating-value-1{color:#ff9bb2;background:rgba(244,95,130,.12)}
+.rating-value-2{color:#ffd56e;background:rgba(255,190,0,.12)}
+.rating-value-3{color:#6ee8c5;background:rgba(0,201,149,.12)}
+.rating-value-4{color:#d5a2ff;background:rgba(184,63,242,.12)}
+.rating-admin-review{margin:9px 0 5px;color:#e2e6f2;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.rating-admin-time{color:#8e98af;font-size:10px}
+.rating-correction{display:grid;grid-template-columns:minmax(140px,.7fr) minmax(180px,1.5fr) auto;align-items:end;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(160,170,200,.12)}
+.rating-correction label{grid-column:1/-1;color:#aeb6c9;font-size:11px}
+.rating-correction .field{width:100%;min-width:0}
+.rating-correction button{white-space:nowrap}
+.rating-pagination{justify-content:space-between;align-items:center;margin-top:14px}
+@media(max-width:620px){
+ .rating-correction{grid-template-columns:1fr}
+ .rating-correction label{grid-column:auto}
+ .rating-correction button{width:100%}
+ .rating-admin-row{padding:12px}
+}
