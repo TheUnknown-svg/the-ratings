@@ -353,3 +353,9 @@ textarea,.field{background:#0b0f18;border-color:rgba(160,170,200,.22);color:#f4f
  .rating-correction button{width:100%}
  .rating-admin-row{padding:12px}
 }
+
+/* Clearly identify the menu slot each rating belongs to. */
+.rating-admin-target{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;padding:11px 13px;border:1px solid rgba(110,232,197,.28);border-radius:11px;background:rgba(0,201,149,.075)}
+.rating-admin-target span{font-size:10px;font-weight:800;letter-spacing:.12em;color:#9ba8bf}
+.rating-admin-target strong{font-size:15px;font-weight:850;letter-spacing:.015em;color:#72e3c1}
+@media(max-width:480px){.rating-admin-target{align-items:flex-start;flex-direction:column;gap:5px}.rating-admin-target strong{font-size:16px}}
