@@ -297,7 +297,7 @@ textarea,.field{background:#0b0f18;border-color:rgba(160,170,200,.22);color:#f4f
 .announcement h2{font-size:19px;margin-bottom:5px}.announcement p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:13px}
 .admin-top{align-items:flex-start}.admin-top p{margin-top:7px}
 .admin-nav{position:sticky;top:6px;z-index:5;display:flex;gap:7px;overflow-x:auto;padding:8px;margin:0 0 14px;border:1px solid rgba(160,170,200,.15);border-radius:14px;background:rgba(9,12,20,.94);backdrop-filter:blur(12px)}
-.admin-nav a{flex:0 0 auto;padding:8px 11px;border-radius:20px;background:#171c29;color:#d8dced;text-decoration:none;font-size:11px;font-weight:750}
+.admin-nav a,.admin-nav button{flex:0 0 auto;min-height:36px;padding:8px 11px;border:1px solid rgba(160,170,200,.12);border-radius:20px;background:#171c29;color:#d8dced;text-decoration:none;font:inherit;font-size:11px;font-weight:750;white-space:nowrap;cursor:pointer}.admin-nav{flex-wrap:nowrap;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .admin-section{scroll-margin-top:75px}
 .admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
 .admin-stat{padding:14px;border:1px solid rgba(160,170,200,.15);border-radius:14px;background:rgba(255,255,255,.025)}
