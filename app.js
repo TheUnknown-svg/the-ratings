@@ -535,7 +535,7 @@ async function renderAdmin(){
    catch(err){if(host)host.innerHTML='<div class="empty">'+esc(err.message)+'</div>';if(count)count.textContent="Could not load ratings";if(label)label.textContent="Page "+(ratingPage+1)}updateBulkState();
  };
  const refreshAdminAudit=async()=>{try{const result=await api("admin-audit-history",{},adminSession.access_token);auditRows=result.logs||[];const host=document.querySelector("#admin-activity .audit-list");if(host)host.innerHTML=renderAuditRows(auditRows,document.getElementById("auditSearch")?.value||"")}catch{}};
- const refreshAdminCount=async()=>{try{const result=await api("admin-dashboard",{},adminSession.access_token),node=document.querySelector("#admin-dashboard .admin-stat strong");if(node&&node.parentElement?.querySelector("span")?.textContent==="Total ratings")node.textContent=Number(result.stats?.total_ratings||0).toLocaleString()}catch{}};
+ const refreshAdminCount=async()=>{try{const result=await api("admin-dashboard",{},adminSession.access_token),stats=result.stats||{},cards=document.querySelectorAll("#admin-dashboard .admin-stat");const values=[Number(stats.total_ratings||0).toLocaleString(),Number(stats.active_events||0).toLocaleString(),Number(stats.published_messages||0).toLocaleString(),Number(stats.drafts||0).toLocaleString()+" / "+Number(stats.scheduled||0).toLocaleString()];cards.forEach((card,index)=>{const value=card.querySelector("strong");if(value&&values[index]!==undefined)value.textContent=values[index]})}catch{}};
 
  app.innerHTML='<div class="admin-top row"><div><div class="kicker">SECURE ADMINISTRATION</div><h1>Admin studio</h1><p>Manage the live site from one place.</p></div><button class="secondary" id="logout">Sign out</button></div>'+
 
