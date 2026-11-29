@@ -1,15 +1,27 @@
-# The Unknown Ratings — V2
+# The Unknown Ratings
 
-This ZIP uses the same three-file website structure as V1:
-- `index.html` — page structure
-- `styles.css` — visual styles and responsive layout
-- `app.js` — rating, meter, navigation, and demo admin logic
+Live public website: https://theunknown-svg.github.io/the-ratings/
 
-## Deploy to GitHub Pages
-1. Extract this ZIP.
-2. Upload all three files to the root of the `TheUnknown-svg/the-unknown-ratings` repository.
-3. Commit the changes to the deployment branch.
-4. In GitHub Pages settings, use the repository root (`/`) as the publishing source.
+A mobile-friendly community food-rating site. Visitors can rate meals, optionally leave an anonymous review, and view live rating meters and weekday overall results.
 
-## Important limitations
-This is a static frontend prototype. Ratings and settings are stored in each visitor's browser using `localStorage`; they are not shared between visitors. Browser-local duplicate-vote checks are not secure IP-based protections. The admin interface is not protected by server-side authentication. Do not use this build to collect real public votes or sensitive information until a backend with authenticated admin access, server-side validation, rate limiting, and shared storage is connected.
+## Production structure
+
+- `index.html` — public site shell, metadata, and asset loading.
+- `styles.css` — responsive public and admin interface styles.
+- `app.js` — navigation, voting experience, live meters, notifications, and Admin Studio client.
+- Supabase Edge Function `unknown-ratings-api` — server-side validation, voting, summaries, admin actions, and realtime broadcasts.
+- Supabase Auth + `admin_users` allow-list — administrator authentication and authorization.
+- Cloudflare Turnstile — visitor verification and bot-abuse protection.
+- GitHub Pages — hosts the static public frontend.
+
+## Deployment
+
+The root of the default branch is the GitHub Pages publishing source. Changes to `index.html`, `styles.css`, or `app.js` trigger the Pages workflow.
+
+## Important operational notes
+
+- Keep the Supabase service-role key only in Edge Function secrets. Never place it in frontend files.
+- The frontend contains only the Supabase publishable key.
+- Public database tables use row-level security; application data access is routed through the Edge Function.
+- Do not remove vote uniqueness constraints, server-side validation, Turnstile verification, or the administrator allow-list as part of routine UI changes.
+- After deployment, verify the live public site and the admin sign-in flow on both mobile and desktop.
