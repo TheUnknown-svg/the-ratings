@@ -815,35 +815,45 @@ textarea,.field{background:#0b0f18;border-color:rgba(160,170,200,.22);color:#f4f
 @media(prefers-reduced-motion:reduce){#app>.hero::before,#app>.grid .tile .emoji{animation:none!important}}
 
 
-/* Compact voting screen: keep the live meter informative without dominating the page. */
-#app:has(#votePanel)>.back{min-height:36px;margin-bottom:8px;padding:6px 12px}
-#app:has(#votePanel)>.kicker{font-size:10px;letter-spacing:.13em}
-#app:has(#votePanel)>h1{font-size:clamp(29px,6vw,39px);margin:5px 0 8px}
-#app:has(#votePanel)>.panel{padding:12px;margin:8px 0}
-#liveMeter>.row{gap:8px}
-#liveMeter>.row p{display:none}
-#liveMeter>.row h2{font-size:16px;margin:0}
-#liveMeter>.row .pill{padding:4px 8px;font-size:9px}
-#liveMeter .meter-layout{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:7px;margin-top:6px;padding:7px;border-radius:13px}
-#liveMeter .gauge{width:min(100%,150px);filter:none}
-#liveMeter .legend{gap:4px;max-width:none}
-#liveMeter .legendline{padding:5px 6px;gap:5px;font-size:10px;border-radius:8px}
-#liveMeter .legendline b{min-width:28px;padding:2px 5px}
-#votePanel>h2{font-size:18px;margin-bottom:3px}
-#votePanel>p{font-size:12px}
-#votePanel .rating{padding:8px 0}
-#votePanel .rating-buttons{margin-top:6px;gap:5px}
-#votePanel .rate{min-height:42px;padding:7px 2px;font-size:10px}
-#votePanel .review-box{margin-top:8px}
-#votePanel .review-box h3{font-size:15px;margin-bottom:6px}
-#votePanel .review-box textarea{min-height:72px;height:72px;padding:9px}
-#votePanel .row{margin-top:8px!important;gap:8px}
-#votePanel .row .notice:first-child{display:none}
+
+/* Voting page balance: the live meter leads; supporting controls stay compact. */
+#app:has(#votePanel)>.back{min-height:38px;margin-bottom:9px;padding:7px 13px}
+#app:has(#votePanel)>.kicker{font-size:10px;letter-spacing:.13em;margin-bottom:3px}
+#app:has(#votePanel)>h1{font-size:clamp(29px,5.8vw,38px);margin:4px 0 10px}
+#app:has(#votePanel)>#liveMeter{padding:16px;margin:10px 0 12px;border-color:rgba(184,63,242,.28);background:linear-gradient(145deg,rgba(184,63,242,.075),rgba(255,255,255,.018) 58%)}
+#liveMeter>.row{align-items:center;gap:10px}
+#liveMeter>.row h2{font-size:18px;margin:0}
+#liveMeter>.row p{display:block;font-size:11px;margin:3px 0 0;color:var(--muted)}
+#liveMeter>.row .pill{padding:5px 9px;font-size:9px;letter-spacing:.08em}
+#liveMeter .meter-layout{grid-template-columns:minmax(0,1.25fr) minmax(150px,.75fr);gap:16px;margin-top:12px;padding:13px;border-color:#30303a;background:#08090d}
+#liveMeter .gauge{width:min(100%,280px);filter:drop-shadow(0 5px 17px rgba(184,63,242,.12))}
+#liveMeter .legend{gap:6px;max-width:260px}
+#liveMeter .legendline{padding:8px 9px;gap:8px;font-size:11px}
+#liveMeter .legendline b{min-width:38px}
+#app:has(#votePanel)>#savedNotice,
+#app:has(#votePanel)>#votePanel{padding:13px;margin:9px 0}
+#votePanel>h2{font-size:18px;margin:0 0 3px}
+#votePanel>p{font-size:11px;margin:0 0 5px}
+#votePanel .rating{padding:10px 0}
+#votePanel .rating-buttons{margin-top:7px;gap:6px}
+#votePanel .rate{min-height:45px;padding:8px 3px;font-size:10px}
+#votePanel .review-box{margin-top:9px}
+#votePanel .review-box h3{font-size:14px;margin:0 0 6px}
+#votePanel .review-box textarea{min-height:76px;height:76px;padding:9px}
+#votePanel .row{margin-top:9px!important;gap:8px}
 #votePanel .primary{padding:10px 17px}
-#savedNotice .row p{font-size:12px}
+#savedNotice .row p{font-size:11px}
 #savedNotice .edit-trigger{margin-top:8px;padding:9px 14px}
 @media(max-width:650px){
- #app:has(#votePanel) .meter-layout{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)}
- #app:has(#votePanel) .panel{padding:11px}
- #liveMeter .gauge{width:100%}
+ #app:has(#votePanel)>#liveMeter{padding:13px}
+ #liveMeter .meter-layout{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px;margin-top:10px}
+ #liveMeter .gauge{width:min(100%,245px)}
+ #liveMeter .legend{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #liveMeter .legendline{grid-template-columns:9px minmax(0,1fr) auto;padding:8px 7px;gap:6px;font-size:10px}
+ #liveMeter .legendline b{min-width:30px;padding:3px 5px}
+ #app:has(#votePanel)>#votePanel{padding:12px}
+}
+@media(max-width:380px){
+ #liveMeter .legend{grid-template-columns:1fr}
+ #votePanel .rate{font-size:9px}
 }
