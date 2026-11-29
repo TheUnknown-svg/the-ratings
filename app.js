@@ -422,9 +422,11 @@ async function renderOverall(){
  const heading='<div class="kicker">THE UNKNOWN · RESULTS</div><h1>Overall Ratings</h1><p>Community ratings for the selected weekday.</p>';
  app.innerHTML='<button class="back" id="back">← Home</button>'+heading+dayNav()+'<div class="empty">Preparing live results…</div>';
  bindBack('home');bindDays();
- // Share the startup request and wait for event metadata before building event meters.
- await loadPublic();
+ // Render from the locally cached menu immediately; refresh menu metadata in the background.
  if(id!==pageVersion||state.page!=='overall')return;
+ loadPublic().then(changed=>{
+  if(changed&&id===pageVersion&&state.page==='overall')renderOverall();
+ }).catch(()=>{});
  const date=dateFor(state.day);
  const regular=[
   {rating_date:date,meal:'breakfast',category:'all',event_id:null},
@@ -442,6 +444,13 @@ async function renderOverall(){
   else if(event.meal==='lunch')groups.lunch.push(index);
   else if(event.meal==='dinner'&&event.category==='veg')groups.veg.push(index);
   else if(event.meal==='dinner'&&event.category==='nonveg')groups.nonveg.push(index);
+ });
+ // Paint any saved summaries immediately, even if they are stale; live data refreshes below.
+ sessions.forEach((session,i)=>{
+  const key=sessionKey(session);
+  let entry=summaryCache.get(key);
+  if(!entry){try{entry=JSON.parse(safeRead('tu_v2_summary_'+key)||'null');if(entry?.value)summaryCache.set(key,entry)}catch{}}
+  if(entry?.value)results[i]=entry.value;
  });
  const sumGroup=key=>sumSummaries(groups[key].map(i=>results[i]));
  const paintCard=key=>{
@@ -481,7 +490,8 @@ async function renderOverall(){
  resultCard('Breakfast Overall','Breakfast ratings',zero,'breakfast')+
  '</div>';
  bindBack('home');bindDays();paintCards();
- const loaded=await getSummaries(sessions);
+ // Revalidate saved values against the server without delaying the first visible meters.
+ const loaded=await getSummaries(sessions,true);
  if(id!==pageVersion||state.page!=='overall')return;
  loaded.forEach((summary,i)=>{if(summary)results[i]=summary});
  paintCards();
