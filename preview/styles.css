@@ -727,3 +727,23 @@ textarea,.field{background:#0b0f18;border-color:rgba(160,170,200,.22);color:#f4f
 :where(button,a,input,select,textarea):focus-visible{outline:2px solid #d18cff;outline-offset:3px}
 .rate[aria-pressed="true"]{font-weight:850}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+
+
+/* Public connection recovery: unobtrusive, readable and safe-area aware. */
+.connection-status{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ margin:-12px 0 18px;padding:11px 14px;
+ border:1px solid rgba(255,190,0,.34);border-radius:13px;
+ background:rgba(255,190,0,.07);color:#f3d58a;
+ font-size:12px;line-height:1.45;
+}
+.connection-status[hidden]{display:none}
+.connection-status button{
+ flex:0 0 auto;min-height:36px;padding:7px 13px;
+ border:1px solid rgba(255,190,0,.38);border-radius:999px;
+ background:rgba(255,190,0,.1);color:#ffe4a0;font-size:11px;font-weight:800;
+}
+@media(max-width:420px){
+ .connection-status{align-items:flex-start;flex-direction:column;gap:8px}
+ .connection-status button{align-self:flex-end}
+}
