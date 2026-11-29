@@ -73,7 +73,18 @@ function ensureVisitTicket(){
    if(!node){node=document.createElement('div');node.id='visitTurnstile';node.setAttribute('aria-hidden','true');node.style.cssText='position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden';document.body.appendChild(node)}
    try{window.turnstile.render(node,{sitekey:TURNSTILE_SITE_KEY,size:'invisible',appearance:'interaction-only',callback:async token=>{try{const r=await api('verify-visit',{turnstile_token:token,visitor_token:visitorToken()});if(!r.verification_ticket)throw new Error('Verification could not be completed.');safeWrite(VISIT_TICKET_KEY,JSON.stringify({ticket:r.verification_ticket,expiresAt:Date.now()+Number(r.expires_in||43200)*1000}));finish(null,r.verification_ticket)}catch(e){finish(e)}},'error-callback':()=>finish(new Error('Verification failed. Please retry.')),'expired-callback':()=>finish(new Error('Verification expired. Please retry.'))})}catch(e){finish(e)}
   }
-  if(window.turnstile)renderWidget();else window.addEventListener('turnstile-ready',renderWidget,{once:true});
+  if(window.turnstile)renderWidget();
+  else{
+   window.addEventListener('turnstile-ready',renderWidget,{once:true});
+   let script=document.querySelector('script[data-turnstile-loader]');
+   if(!script){
+    script=document.createElement('script');
+    script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit';
+    script.async=true;script.defer=true;script.dataset.turnstileLoader='true';
+    script.onerror=()=>finish(new Error('Secure verification could not load. Please retry.'));
+    document.head.appendChild(script);
+   }
+  }
  }).finally(()=>{visitTicketPromise=null});return visitTicketPromise;
 }
 
