@@ -687,8 +687,8 @@ window.addEventListener('offline',()=>showConnectionStatus('You are offline. Cac
 window.addEventListener('online',()=>{if(state.page!=='admin')retryPublicConnection()});
 if(!navigator.onLine)showConnectionStatus('You are offline. Cached information may be out of date.',true);
 const messageBell=document.getElementById('messageBell');if(messageBell)messageBell.onclick=()=>{messagePanelOpen=!messagePanelOpen;renderMessageCenter()};
-render();
 if(state.page!=='admin')prefetchDailySummaries();
+render();
 loadPublic().then(changed=>{
  if(state.page!=='admin')prefetchDailySummaries();
  if(changed&&(state.page==='home'||state.page==='category'))render();
