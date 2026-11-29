@@ -42,6 +42,24 @@ function visitorToken(){
 function adminStore(){try{const raw=sessionStorage.getItem('tu_v2_admin_session');return raw?JSON.parse(raw):null}catch{return null}}
 function setAdminStore(v){adminSession=v;try{if(v)sessionStorage.setItem('tu_v2_admin_session',JSON.stringify(v));else sessionStorage.removeItem('tu_v2_admin_session')}catch{}}
 adminSession=adminStore();
+
+const TURNSTILE_SITE_KEY='0x4AAAAAAGWsc1KdmocEnq-D',VISIT_TICKET_KEY='tu_v2_visit_ticket';
+let visitTicketPromise=null;
+function cachedVisitTicket(){try{const x=JSON.parse(safeRead(VISIT_TICKET_KEY)||'null');return x?.ticket&&x.expiresAt>Date.now()+60000?x.ticket:null}catch{return null}}
+function ensureVisitTicket(){
+ const old=cachedVisitTicket();if(old)return Promise.resolve(old);if(visitTicketPromise)return visitTicketPromise;
+ visitTicketPromise=new Promise((resolve,reject)=>{
+  let done=false,node=null;const timer=setTimeout(()=>finish(new Error('Verification is taking longer than expected. Please retry.')),90000);
+  function finish(err,value){if(done)return;done=true;clearTimeout(timer);if(err)reject(err);else resolve(value)}
+  function renderWidget(){
+   if(done)return;if(!window.turnstile){finish(new Error('Secure verification is still loading. Please retry.'));return}
+   if(!node){node=document.createElement('div');node.id='visitTurnstile';node.setAttribute('aria-hidden','true');node.style.cssText='position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden';document.body.appendChild(node)}
+   try{window.turnstile.render(node,{sitekey:TURNSTILE_SITE_KEY,size:'invisible',appearance:'interaction-only',callback:async token=>{try{const r=await api('verify-visit',{turnstile_token:token,visitor_token:visitorToken()});if(!r.verification_ticket)throw new Error('Verification could not be completed.');safeWrite(VISIT_TICKET_KEY,JSON.stringify({ticket:r.verification_ticket,expiresAt:Date.now()+Number(r.expires_in||43200)*1000}));finish(null,r.verification_ticket)}catch(e){finish(e)}},'error-callback':()=>finish(new Error('Verification failed. Please retry.')),'expired-callback':()=>finish(new Error('Verification expired. Please retry.'))})}catch(e){finish(e)}
+  }
+  if(window.turnstile)renderWidget();else window.addEventListener('turnstile-ready',renderWidget,{once:true});
+ }).finally(()=>{visitTicketPromise=null});return visitTicketPromise;
+}
+
 async function api(action,data={},token=null){
  const bearer=token||API_KEY,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
  try{
@@ -272,11 +290,13 @@ async function renderRate(){
    const reviewValue=review.value.trim();
    let nextRecord,serverSummary=null;
     if(savedRecord?.edit_token){
-     const result=await api('edit-rating',{edit_token:savedRecord.edit_token,taste_rating:chosen,review:reviewValue});
+     const verification_ticket=await ensureVisitTicket();
+     const result=await api('edit-rating',{edit_token:savedRecord.edit_token,taste_rating:chosen,review:reviewValue,verification_ticket,visitor_token:visitorToken()});
      serverSummary=result.summary||null;
      nextRecord={...savedRecord,taste_rating:chosen,review:reviewValue};
     }else{
-     const result=await api('submit-rating',{visitor_token:visitorToken(),rating_date:s.rating_date,meal:s.meal,category:s.category,taste_rating:chosen,review:reviewValue,event_id:s.event_id||undefined});
+     const verification_ticket=await ensureVisitTicket();
+     const result=await api('submit-rating',{visitor_token:visitorToken(),rating_date:s.rating_date,meal:s.meal,category:s.category,taste_rating:chosen,review:reviewValue,event_id:s.event_id||undefined,verification_ticket});
      serverSummary=result.summary||null;
      nextRecord={edit_token:result.edit_token,taste_rating:chosen,review:reviewValue};
     }
@@ -464,6 +484,7 @@ restorePublicCache();
 try{const cached=JSON.parse(safeRead('tu_v2_public_messages')||'null');if(cached&&Date.now()-cached.savedAt<86400000){messages=Array.isArray(cached.messages)?cached.messages:[];messageReadIds=Array.isArray(cached.read_ids)?cached.read_ids:[]}}catch{}
 const messageBell=document.getElementById('messageBell');if(messageBell)messageBell.onclick=()=>{messagePanelOpen=!messagePanelOpen;renderMessageCenter()};
 render();
+ensureVisitTicket().catch(()=>{});
 loadPublic().then(()=>{if(state.page==='home'||state.page==='category')render()}).catch(()=>{});
 loadMessages(true).then(()=>{if(state.page==='home')renderHome()});
 if(messagePoll)clearInterval(messagePoll);messagePoll=setInterval(()=>{if(document.visibilityState==='visible')loadMessages(true)},25000);
