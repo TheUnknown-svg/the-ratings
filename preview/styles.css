@@ -359,3 +359,16 @@ textarea,.field{background:#0b0f18;border-color:rgba(160,170,200,.22);color:#f4f
 .rating-admin-target span{font-size:10px;font-weight:800;letter-spacing:.12em;color:#9ba8bf}
 .rating-admin-target strong{font-size:15px;font-weight:850;letter-spacing:.015em;color:#72e3c1}
 @media(max-width:480px){.rating-admin-target{align-items:flex-start;flex-direction:column;gap:5px}.rating-admin-target strong{font-size:16px}}
+
+/* Admin audit history: compact summaries with expandable details. */
+.audit-list{display:grid;gap:7px}
+.audit-entry{border:1px solid rgba(160,170,200,.14);border-radius:11px;background:rgba(255,255,255,.018);overflow:hidden}
+.audit-entry summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;cursor:pointer;list-style:none}
+.audit-entry summary::-webkit-details-marker{display:none}
+.audit-entry summary>span{display:grid;gap:4px;min-width:0}
+.audit-entry summary strong{font-size:12px;text-transform:capitalize;color:#e8ecf8}
+.audit-entry summary small{font-size:11px;color:#9da7bc;overflow-wrap:anywhere}
+.audit-entry summary time{font-size:10px;color:#9da7bc;white-space:nowrap}
+.audit-detail{padding:0 12px 9px;border-top:1px solid rgba(160,170,200,.1)}
+.audit-detail p{margin:8px 0 0;font-size:11px;line-height:1.45;color:#c4ccdc;overflow-wrap:anywhere}
+@media(max-width:480px){.audit-entry summary{align-items:flex-start;flex-direction:column;gap:6px}.audit-entry summary time{white-space:normal}}
